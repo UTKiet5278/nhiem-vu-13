@@ -18,6 +18,8 @@ SECTIONS = {
 }
 NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 MAX_LOG_LENGTH = 6000
+DEFAULT_MODEL = "qwen3:4b"
+DEFAULT_TIMEOUT = 180
 
 
 class AgentError(Exception):
@@ -183,6 +185,10 @@ Không chèn tiêu đề, ký hiệu đầu dòng, mã Markdown hoặc số dòn
         return texts
 
 
+def format_facts(facts):
+    return json.dumps(facts, ensure_ascii=False, indent=2) + "\n"
+
+
 def build_report(facts, texts):
     sections = [{"key": key, "title": title, "items": []} for key, title in SECTIONS.items()]
     by_key = {section["key"]: section["items"] for section in sections}
@@ -215,8 +221,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("nhat_ky", type=Path, help="Tệp nhật ký UTF-8, mỗi dòng một mục.")
     parser.add_argument("--out", required=True, type=Path, help="Thư mục kết quả mới.")
-    parser.add_argument("--model", default="qwen3:4b", help="Tên mô hình Ollama đã có trên máy.")
-    parser.add_argument("--timeout", type=int, default=180, help="Số giây chờ mỗi agent.")
+    parser.add_argument("--model", default=DEFAULT_MODEL, help="Tên mô hình Ollama đã có trên máy.")
+    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT, help="Số giây chờ mỗi agent.")
     args = parser.parse_args()
     if args.timeout < 1:
         parser.error("--timeout phải lớn hơn 0.")
@@ -234,7 +240,7 @@ def main():
         result = run_agents(Ollama(args.model, args.timeout), lines, show_handoff)
         args.out.mkdir(parents=True)
         (args.out / "du-kien.json").write_text(
-            json.dumps(result["facts"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            format_facts(result["facts"]), encoding="utf-8"
         )
         (args.out / "bao-cao.md").write_text(result["markdown"], encoding="utf-8")
         print(f"Agent 2 · Đã lưu du-kien.json và bao-cao.md trong {args.out}")

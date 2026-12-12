@@ -4,11 +4,11 @@
 
 ## Chạy ứng dụng
 
-1. Mở thư mục `nv13` trong Finder và mở `Chay-ung-dung.command`. Cửa sổ Terminal chạy máy chủ và trình duyệt sẽ mở tại http://127.0.0.1:8013.
+1. Mở Terminal tại thư mục mã nguồn và chạy `zsh ./Chay-ung-dung.command`. Lệnh khởi động backend và mở trình duyệt tại http://127.0.0.1:8013.
 2. Trong giao diện, chọn **Dùng nhật ký mẫu**, dán nội dung hoặc tải tệp `.txt` UTF-8. Chọn **Tạo báo cáo**.
 3. Xem hai bước xử lý, kiểm tra **Báo cáo tuần** và **Dữ kiện nguồn**, rồi tải kết quả. Tab **Lịch sử** hiển thị 20 lượt gần nhất, kể cả lượt lỗi.
 
-Nếu chạy từ Terminal, mở Ollama trước rồi chạy `python3 app.py` trong thư mục `nv13`. Nếu Ollama chưa có mô hình mặc định, chạy `ollama pull qwen3:4b`. Nếu cổng 8013 đang bận, dùng `python3 app.py --port 8014` và mở địa chỉ được in trong Terminal.
+Nếu chạy từ Terminal, mở Ollama trước rồi chạy `python3 app.py` trong thư mục mã nguồn. Nếu Ollama chưa có mô hình mặc định, chạy `ollama pull qwen3:4b`. Nếu cổng 8013 đang bận, dùng `python3 app.py --port 8014` và mở địa chỉ được in trong Terminal.
 
 ## Cách hoạt động
 

@@ -16,7 +16,8 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from bao_cao_tuan import (
-    AgentError, MAX_LOG_LENGTH, Ollama, parse_log, run_agents,
+    DEFAULT_MODEL, DEFAULT_TIMEOUT, MAX_LOG_LENGTH, AgentError, Ollama,
+    format_facts, parse_log, run_agents,
 )
 
 BASE = Path(__file__).resolve().parent
@@ -120,6 +121,11 @@ class Runs:
 class LocalServer(ThreadingHTTPServer):
     def __init__(self, address, runs):
         self.runs = runs
+        self.sample = {
+            "log": (BASE / "vi-du" / "nhat-ky.txt").read_text(encoding="utf-8-sig"),
+            "model": runs.model,
+            "limit": MAX_LOG_LENGTH,
+        }
         super().__init__(address, Handler)
 
 
@@ -172,8 +178,7 @@ class Handler(BaseHTTPRequestHandler):
             file, mimetype = STATIC[path]
             self.reply(200, (BASE / "giao-dien" / file).read_bytes(), mimetype)
         elif path == "/api/sample":
-            self.json(200, {"log": (BASE / "vi-du" / "nhat-ky.txt").read_text(encoding="utf-8-sig"),
-                            "model": self.server.runs.model, "limit": MAX_LOG_LENGTH})
+            self.json(200, self.server.sample)
         elif path == "/api/runs":
             self.json(200, {"runs": self.server.runs.history()})
         elif match := JOB_URL.fullmatch(path):
@@ -189,7 +194,7 @@ class Handler(BaseHTTPRequestHandler):
                 if match[2] == "bao-cao.md":
                     content, kind = result["markdown"], "text/markdown; charset=utf-8"
                 else:
-                    content = json.dumps(result["facts"], ensure_ascii=False, indent=2) + "\n"
+                    content = format_facts(result["facts"])
                     kind = "application/json; charset=utf-8"
                 self.reply(200, content.encode(), kind, download=match[2])
         else:
@@ -228,8 +233,8 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8013)
-    parser.add_argument("--model", default="qwen3:4b")
-    parser.add_argument("--timeout", type=int, default=180)
+    parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     parser.add_argument("--data-dir", type=Path, default=BASE / "du-lieu-app")
     args = parser.parse_args()
     if not 0 <= args.port <= 65535 or args.timeout < 1:
