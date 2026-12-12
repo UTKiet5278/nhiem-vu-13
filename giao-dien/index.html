@@ -29,7 +29,7 @@
           <p>Đưa nhật ký công việc vào. Hai AI agent sẽ trích xuất dữ kiện, rồi biên tập báo cáo có tham chiếu dòng nguồn.</p>
         </header>
         <div class="workspace">
-          <section class="card input-panel" aria-labelledby="input-title">
+          <section class="card" aria-labelledby="input-title">
             <div class="card-heading">
               <div><h2 id="input-title">Nhật ký công việc</h2><p>Mỗi dòng ghi một việc, kết quả hoặc vướng mắc.</p></div>
               <button class="button subtle" id="sample" type="button">Dùng nhật ký mẫu</button>
@@ -38,7 +38,7 @@
               <label class="sr-only" for="log">Nội dung nhật ký</label>
               <textarea id="log" spellcheck="false" placeholder="Thứ Hai — Hoàn thành bản hướng dẫn đăng ký tài khoản.&#10;Thứ Ba — Đang đối chiếu số liệu của tuần."></textarea>
               <div class="input-controls">
-                <label class="button upload" for="upload"><span aria-hidden="true">↑</span> Tải tệp .txt</label>
+                <label class="button subtle upload" for="upload"><span aria-hidden="true">↑</span> Tải tệp .txt</label>
                 <input id="upload" type="file" accept=".txt,text/plain" class="sr-only">
                 <span id="count">0 / 6.000 ký tự</span>
               </div>
@@ -48,7 +48,7 @@
               </div>
             </form>
           </section>
-          <section class="card process-panel" aria-labelledby="process-title">
+          <section class="card" aria-labelledby="process-title">
             <div class="card-heading"><div><h2 id="process-title">Tiến trình xử lý</h2><p>Theo dõi hai bước lập báo cáo.</p></div></div>
             <ol class="steps">
               <li id="step-one"><span class="step-number">1</span><div><h3>Trích xuất dữ kiện</h3><p>Agent 1 đọc nhật ký và gắn dòng nguồn.</p><span class="step-status">Chờ nhập nhật ký</span></div></li>

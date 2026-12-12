@@ -3,10 +3,13 @@
 const $ = (id) => document.getElementById(id);
 const editor = $("log");
 const submit = $("run");
+const countLabel = $("count");
 const formMessage = $("form-message");
 const progress = $("progress-message");
 const result = $("result");
 const state = { current: null, active: null, page: "editor", submitting: false, limit: 6000, timer: null };
+let sampleRequest;
+const isActive = ({ status }) => status === "extracting" || status === "writing";
 const stateLabels = {
   extracting: "Đang trích xuất",
   writing: "Đang biên tập",
@@ -31,6 +34,19 @@ async function request(path, options) {
   return data;
 }
 
+function loadSample() {
+  sampleRequest ??= request("/api/sample").then((sample) => {
+    $("model").textContent = `Ollama · ${sample.model}`;
+    state.limit = sample.limit;
+    updateInput();
+    return sample;
+  }).catch((error) => {
+    sampleRequest = null;
+    throw error;
+  });
+  return sampleRequest;
+}
+
 function message(target, text = "", error = false) {
   target.textContent = text;
   target.classList.toggle("error", error);
@@ -42,16 +58,17 @@ function editorLength() {
 
 function setInput(value, notice) {
   editor.value = value;
-  updateInput();
-  const tooLong = editorLength() > state.limit;
+  const tooLong = updateInput();
   message(formMessage, tooLong ? "Nhật ký quá dài. Hãy rút ngắn trước khi chạy." : notice, tooLong);
 }
 
 function updateInput() {
   const count = editorLength();
-  $("count").textContent = `${count.toLocaleString("vi-VN")} / ${state.limit.toLocaleString("vi-VN")} ký tự`;
-  $("count").classList.toggle("error", count > state.limit);
-  submit.disabled = Boolean(state.active || state.submitting || !editor.value.trim() || count > state.limit);
+  const tooLong = count > state.limit;
+  countLabel.textContent = `${count.toLocaleString("vi-VN")} / ${state.limit.toLocaleString("vi-VN")} ký tự`;
+  countLabel.classList.toggle("error", tooLong);
+  submit.disabled = Boolean(state.active || state.submitting || !editor.value.trim() || tooLong);
+  return tooLong;
 }
 
 function showPage(page) {
@@ -136,6 +153,7 @@ function chooseTab(tab) {
 }
 
 function track(id) {
+  if (state.active === id) return;
   state.active = id;
   clearTimeout(state.timer);
   updateInput();
@@ -145,7 +163,7 @@ function track(id) {
       const run = await request(`/api/runs/${id}`);
       if (state.active !== id) return;
       if (state.current === id) showRun(run);
-      if (run.status === "done" || run.status === "failed") {
+      if (!isActive(run)) {
         state.active = null;
         updateInput();
         if (state.page === "history") loadHistory();
@@ -188,7 +206,7 @@ async function loadHistory() {
           showRun(selected);
           showPage("editor");
           if (selected.status === "done") $("result-title").focus();
-          if (selected.status === "extracting" || selected.status === "writing") track(selected.id);
+          if (isActive(selected)) track(selected.id);
         } catch (error) {
           message(status, error.message, true);
         }
@@ -203,7 +221,7 @@ async function loadHistory() {
 
 async function resume() {
   const { runs } = await request("/api/runs");
-  const active = runs.find((run) => run.status === "extracting" || run.status === "writing");
+  const active = runs.find(isActive);
   if (active && !state.active) {
     state.current = active.id;
     showRun(active);
@@ -218,8 +236,8 @@ editor.addEventListener("input", () => {
 
 $("sample").addEventListener("click", async () => {
   try {
-    const data = await request("/api/sample");
-    setInput(data.log, "Đã nạp nhật ký mẫu.");
+    const { log } = await loadSample();
+    setInput(log, "Đã nạp nhật ký mẫu.");
     editor.focus();
   } catch (error) {
     message(formMessage, error.message, true);
@@ -231,7 +249,9 @@ $("upload").addEventListener("change", async (event) => {
   if (!file) return;
   try {
     if (!/\.txt$/i.test(file.name)) throw new Error("Hãy chọn tệp có đuôi .txt.");
-    if (file.size > 24003) throw new Error("Tệp quá lớn. Hãy dùng nhật ký tối đa 6.000 ký tự.");
+    if (file.size > state.limit * 4 + 3) {
+      throw new Error(`Tệp quá lớn. Hãy dùng nhật ký tối đa ${state.limit.toLocaleString("vi-VN")} ký tự.`);
+    }
     const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
     setInput(text, `Đã nạp ${file.name}.`);
   } catch (error) {
@@ -269,10 +289,6 @@ $("nav-history").addEventListener("click", () => showPage("history"));
 $("refresh-history").addEventListener("click", loadHistory);
 $("report-tab").addEventListener("click", () => chooseTab("report"));
 $("facts-tab").addEventListener("click", () => chooseTab("facts"));
-request("/api/sample").then(({ model, limit }) => {
-  $("model").textContent = `Ollama · ${model}`;
-  state.limit = limit;
-  updateInput();
-}).catch(() => {});
+loadSample().catch(() => {});
 resume().catch(() => {});
 updateInput();

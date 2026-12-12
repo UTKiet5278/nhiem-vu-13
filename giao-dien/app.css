@@ -45,8 +45,8 @@ h1 { margin: 0 0 10px; font-size: clamp(33px, 4.1vw, 55px); letter-spacing: -.05
 h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
 .card-heading p { color: var(--muted); margin: 7px 0 0; font-size: 13px; line-height: 1.5; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 9px 12px; min-height: 37px; border: 1px solid transparent; border-radius: 7px; font-size: 13px; font-weight: 650; text-decoration: none; white-space: nowrap; }
-.subtle, .upload { background: #f8faf7; border-color: var(--line); color: var(--green); }
-.subtle:hover, .upload:hover { background: var(--green-light); }
+.subtle { background: #f8faf7; border-color: var(--line); color: var(--green); }
+.subtle:hover { background: var(--green-light); }
 .primary { background: var(--green); color: #fff; padding: 10px 15px; }
 .primary:hover:not(:disabled) { background: var(--brand); }
 textarea { display: block; width: 100%; min-height: 228px; resize: vertical; padding: 14px; background: #fbfcfa; color: var(--ink); border: 1px solid #c8d8cf; border-radius: 9px; font-size: 15px; line-height: 1.65; }
@@ -56,7 +56,7 @@ textarea::placeholder { color: #6e7e75; }
 #count, #form-message, .progress-message, #history-message { color: var(--muted); font-size: 13px; line-height: 1.5; }
 #form-message, .progress-message { margin: 0; }
 .form-footer { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 15px; }
-.error, #form-message.error, .progress-message.error, #history-message.error { color: var(--error); }
+#count.error, #form-message.error, .progress-message.error, #history-message.error { color: var(--error); }
 .steps { display: grid; gap: 17px; padding: 0; margin: 19px 0 0; list-style: none; }
 .steps li { padding: 12px; border: 1px solid var(--line); border-radius: 9px; display: grid; grid-template-columns: 31px minmax(0, 1fr); gap: 11px; }
 .steps li.active { border-color: #79a98f; background: #f5faf6; }
