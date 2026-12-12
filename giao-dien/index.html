@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#143d31">
+  <title>Báo cáo tuần · NV13</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Điều hướng">
+      <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">▤</span><span>Báo cáo tuần</span></a>
+      <nav class="nav">
+        <button id="nav-editor" type="button" aria-current="page"><span aria-hidden="true">▧</span> Soạn báo cáo</button>
+        <button id="nav-history" type="button"><span aria-hidden="true">◷</span> Lịch sử</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <span>Nhiệm vụ 13</span>
+        <p>Học kỳ doanh nghiệp</p>
+      </div>
+    </aside>
+    <main>
+      <div class="topbar"><span>Không gian làm việc</span><span class="model" id="model">Ollama cục bộ</span></div>
+      <section id="editor-page" aria-labelledby="main-title">
+        <header class="intro">
+          <h1 id="main-title">Lập báo cáo tuần</h1>
+          <p>Đưa nhật ký công việc vào. Hai AI agent sẽ trích xuất dữ kiện, rồi biên tập báo cáo có tham chiếu dòng nguồn.</p>
+        </header>
+        <div class="workspace">
+          <section class="card input-panel" aria-labelledby="input-title">
+            <div class="card-heading">
+              <div><h2 id="input-title">Nhật ký công việc</h2><p>Mỗi dòng ghi một việc, kết quả hoặc vướng mắc.</p></div>
+              <button class="button subtle" id="sample" type="button">Dùng nhật ký mẫu</button>
+            </div>
+            <form id="editor-form">
+              <label class="sr-only" for="log">Nội dung nhật ký</label>
+              <textarea id="log" spellcheck="false" placeholder="Thứ Hai — Hoàn thành bản hướng dẫn đăng ký tài khoản.&#10;Thứ Ba — Đang đối chiếu số liệu của tuần."></textarea>
+              <div class="input-controls">
+                <label class="button upload" for="upload"><span aria-hidden="true">↑</span> Tải tệp .txt</label>
+                <input id="upload" type="file" accept=".txt,text/plain" class="sr-only">
+                <span id="count">0 / 6.000 ký tự</span>
+              </div>
+              <div class="form-footer">
+                <p id="form-message" role="status"></p>
+                <button class="button primary" id="run" type="submit">Tạo báo cáo <span aria-hidden="true">→</span></button>
+              </div>
+            </form>
+          </section>
+          <section class="card process-panel" aria-labelledby="process-title">
+            <div class="card-heading"><div><h2 id="process-title">Tiến trình xử lý</h2><p>Theo dõi hai bước lập báo cáo.</p></div></div>
+            <ol class="steps">
+              <li id="step-one"><span class="step-number">1</span><div><h3>Trích xuất dữ kiện</h3><p>Agent 1 đọc nhật ký và gắn dòng nguồn.</p><span class="step-status">Chờ nhập nhật ký</span></div></li>
+              <li id="step-two"><span class="step-number">2</span><div><h3>Biên tập báo cáo</h3><p>Agent 2 nhóm dữ kiện thành báo cáo tuần.</p><span class="step-status">Chờ Agent 1</span></div></li>
+            </ol>
+            <p id="progress-message" role="status" class="progress-message"></p>
+          </section>
+        </div>
+        <section id="result" class="card results" aria-labelledby="result-title" hidden>
+          <div class="card-heading">
+            <div><h2 id="result-title" tabindex="-1">Kết quả báo cáo</h2><p id="result-meta"></p></div>
+            <div class="downloads"><a id="download-report" class="button subtle" download>Tải báo cáo .md</a><a id="download-facts" class="button subtle" download>Tải dữ kiện .json</a></div>
+          </div>
+          <div class="tabs" role="group" aria-label="Chế độ xem kết quả">
+            <button id="report-tab" type="button" aria-pressed="true">Báo cáo tuần</button>
+            <button id="facts-tab" type="button" aria-pressed="false">Dữ kiện nguồn</button>
+          </div>
+          <div id="report-body" class="report-body"></div>
+          <div id="facts-body" class="facts-body" hidden></div>
+        </section>
+      </section>
+      <section id="history-page" aria-labelledby="history-title" hidden>
+        <header class="intro"><h1 id="history-title">Lịch sử báo cáo</h1><p>Mở kết quả hoặc kiểm tra trạng thái các lượt chạy gần đây trên máy này.</p></header>
+        <section class="card history">
+          <div class="card-heading"><div><h2>20 lượt gần nhất</h2></div><button id="refresh-history" class="button subtle" type="button">Làm mới</button></div>
+          <p id="history-message" role="status"></p>
+          <ul id="history-list"></ul>
+        </section>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
